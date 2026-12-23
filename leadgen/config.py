@@ -12,8 +12,21 @@ CHEMIN_BASE = RACINE / "data" / "leads.db"
 CHEMIN_OPPOSITION = RACINE / "data" / "liste-opposition.txt"
 DOSSIER_EXPORTS = RACINE / "exports"
 
+
+def trouver_coffre(racine: Path = RACINE) -> Path:
+    """Le dossier `secrets/` le plus proche en remontant depuis le projet.
+
+    On remonte au lieu de supposer `../secrets` : le projet peut etre range
+    plus ou moins profond sur le poste sans que le chargement casse en silence.
+    """
+    for parent in racine.parents:
+        if (parent / "secrets").is_dir():
+            return parent / "secrets"
+    return racine.parent / "secrets"
+
+
 # Les secrets vivent hors du depot, dans le coffre commun du poste.
-CHEMIN_SECRETS = RACINE.parent / "secrets" / "leadgen-brave.env"
+CHEMIN_SECRETS = trouver_coffre() / "leadgen-brave.env"
 
 
 def charger_secrets(chemin: Path | str = CHEMIN_SECRETS) -> list[str]:
